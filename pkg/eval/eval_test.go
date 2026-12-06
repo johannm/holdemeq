@@ -6,17 +6,17 @@ import (
 )
 
 var (
-	strflush   = []Card{{Rank: 12, Suit: 0}, {Rank: 11, Suit: 0}, {Rank: 10, Suit: 0}, {Rank: 9, Suit: 0}, {Rank: 8, Suit: 0}}
-	quads      = []Card{{Rank: 12, Suit: 0}, {Rank: 12, Suit: 1}, {Rank: 12, Suit: 2}, {Rank: 12, Suit: 3}, {Rank: 11, Suit: 0}}
-	boat       = []Card{{Rank: 12, Suit: 0}, {Rank: 12, Suit: 1}, {Rank: 12, Suit: 2}, {Rank: 11, Suit: 0}, {Rank: 11, Suit: 1}}
-	flush      = []Card{{Rank: 12, Suit: 0}, {Rank: 11, Suit: 0}, {Rank: 10, Suit: 0}, {Rank: 9, Suit: 0}, {Rank: 7, Suit: 0}}
-	straight   = []Card{{Rank: 12, Suit: 1}, {Rank: 11, Suit: 0}, {Rank: 10, Suit: 0}, {Rank: 9, Suit: 0}, {Rank: 8, Suit: 0}}
-	trips      = []Card{{Rank: 12, Suit: 0}, {Rank: 12, Suit: 1}, {Rank: 12, Suit: 2}, {Rank: 9, Suit: 0}, {Rank: 5, Suit: 0}}
-	twopair    = []Card{{Rank: 12, Suit: 0}, {Rank: 12, Suit: 1}, {Rank: 11, Suit: 0}, {Rank: 11, Suit: 1}, {Rank: 10, Suit: 0}}
-	onepair    = []Card{{Rank: 12, Suit: 0}, {Rank: 12, Suit: 1}, {Rank: 11, Suit: 0}, {Rank: 10, Suit: 0}, {Rank: 9, Suit: 0}}
-	hicard     = []Card{{Rank: 12, Suit: 1}, {Rank: 11, Suit: 0}, {Rank: 10, Suit: 0}, {Rank: 9, Suit: 0}, {Rank: 7, Suit: 0}}
-	wheel      = []Card{{Rank: 12, Suit: 1}, {Rank: 0, Suit: 0}, {Rank: 1, Suit: 0}, {Rank: 2, Suit: 0}, {Rank: 3, Suit: 0}}
-	steelwheel = []Card{{Rank: 12, Suit: 0}, {Rank: 0, Suit: 0}, {Rank: 1, Suit: 0}, {Rank: 2, Suit: 0}, {Rank: 3, Suit: 0}}
+	strflush     = []Card{{Rank: 12, Suit: 0}, {Rank: 11, Suit: 0}, {Rank: 10, Suit: 0}, {Rank: 9, Suit: 0}, {Rank: 8, Suit: 0}}
+	quads        = []Card{{Rank: 12, Suit: 0}, {Rank: 12, Suit: 1}, {Rank: 12, Suit: 2}, {Rank: 12, Suit: 3}, {Rank: 11, Suit: 0}}
+	boat         = []Card{{Rank: 12, Suit: 0}, {Rank: 12, Suit: 1}, {Rank: 12, Suit: 2}, {Rank: 11, Suit: 0}, {Rank: 11, Suit: 1}}
+	flushHand    = []Card{{Rank: 12, Suit: 0}, {Rank: 11, Suit: 0}, {Rank: 10, Suit: 0}, {Rank: 9, Suit: 0}, {Rank: 7, Suit: 0}}
+	straightHand = []Card{{Rank: 12, Suit: 1}, {Rank: 11, Suit: 0}, {Rank: 10, Suit: 0}, {Rank: 9, Suit: 0}, {Rank: 8, Suit: 0}}
+	trips        = []Card{{Rank: 12, Suit: 0}, {Rank: 12, Suit: 1}, {Rank: 12, Suit: 2}, {Rank: 9, Suit: 0}, {Rank: 5, Suit: 0}}
+	twopair      = []Card{{Rank: 12, Suit: 0}, {Rank: 12, Suit: 1}, {Rank: 11, Suit: 0}, {Rank: 11, Suit: 1}, {Rank: 10, Suit: 0}}
+	onepair      = []Card{{Rank: 12, Suit: 0}, {Rank: 12, Suit: 1}, {Rank: 11, Suit: 0}, {Rank: 10, Suit: 0}, {Rank: 9, Suit: 0}}
+	hicard       = []Card{{Rank: 12, Suit: 1}, {Rank: 11, Suit: 0}, {Rank: 10, Suit: 0}, {Rank: 9, Suit: 0}, {Rank: 7, Suit: 0}}
+	wheel        = []Card{{Rank: 12, Suit: 1}, {Rank: 0, Suit: 0}, {Rank: 1, Suit: 0}, {Rank: 2, Suit: 0}, {Rank: 3, Suit: 0}}
+	steelwheel   = []Card{{Rank: 12, Suit: 0}, {Rank: 0, Suit: 0}, {Rank: 1, Suit: 0}, {Rank: 2, Suit: 0}, {Rank: 3, Suit: 0}}
 )
 
 func TestMaxHand(t *testing.T) {
@@ -40,8 +40,8 @@ func TestMaxHand(t *testing.T) {
 }
 
 func TestRankStraight(t *testing.T) {
-	t.Logf("Testing rank of %v", straight)
-	if res := rankHand(straight); res != 1600 {
+	t.Logf("Testing rank of %v", straightHand)
+	if res := rankHand(straightHand); res != 1600 {
 		t.Errorf("Expected value of 1600, but was %d instead.", res)
 	}
 }
@@ -60,12 +60,12 @@ func TestRankHand(t *testing.T) {
 	if res := rankHand(boat); res != 167 {
 		t.Errorf("Expected value of 167, but was %d instead.", res)
 	}
-	t.Logf("Testing rank of %v", flush)
-	if res := rankHand(flush); res != 323 {
+	t.Logf("Testing rank of %v", flushHand)
+	if res := rankHand(flushHand); res != 323 {
 		t.Errorf("Expected value of 323, but was %d instead.", res)
 	}
-	t.Logf("Testing rank of %v", straight)
-	if res := rankHand(straight); res != 1600 {
+	t.Logf("Testing rank of %v", straightHand)
+	if res := rankHand(straightHand); res != 1600 {
 		t.Errorf("Expected value of 1600, but was %d instead.", res)
 	}
 	t.Logf("Testing rank of %v", trips)
@@ -113,28 +113,28 @@ func TestQuadsBeatsBoat(t *testing.T) {
 }
 
 func TestBoatBeatsFlush(t *testing.T) {
-	if res := compare(boat, flush); res != 1 {
+	if res := compare(boat, flushHand); res != 1 {
 		t.Errorf("Expected value of 1, but was %d instead.", res)
 	}
-	if res := compare(flush, boat); res != -1 {
+	if res := compare(flushHand, boat); res != -1 {
 		t.Errorf("Expected value of -1, but was %d instead.", res)
 	}
 }
 
 func TestFlushBeatsStraight(t *testing.T) {
-	if res := compare(flush, straight); res != 1 {
+	if res := compare(flushHand, straightHand); res != 1 {
 		t.Errorf("Expected value of 1, but was %d instead.", res)
 	}
-	if res := compare(straight, flush); res != -1 {
+	if res := compare(straightHand, flushHand); res != -1 {
 		t.Errorf("Expected value of -1, but was %d instead.", res)
 	}
 }
 
 func TestStraightBeatsTrips(t *testing.T) {
-	if res := compare(straight, trips); res != 1 {
+	if res := compare(straightHand, trips); res != 1 {
 		t.Errorf("Expected value of 1, but was %d instead.", res)
 	}
-	if res := compare(trips, straight); res != -1 {
+	if res := compare(trips, straightHand); res != -1 {
 		t.Errorf("Expected value of -1, but was %d instead.", res)
 	}
 }
@@ -167,11 +167,11 @@ func TestOnepairBeatsHicard(t *testing.T) {
 }
 
 func TestStraightBeatsWheel(t *testing.T) {
-	straight := []Card{{Rank: 11, Suit: 1}, {Rank: 10, Suit: 0}, {Rank: 9, Suit: 0}, {Rank: 8, Suit: 0}, {Rank: 7, Suit: 0}}
-	if res := compare(straight, wheel); res != 1 {
+	straightHand := []Card{{Rank: 11, Suit: 1}, {Rank: 10, Suit: 0}, {Rank: 9, Suit: 0}, {Rank: 8, Suit: 0}, {Rank: 7, Suit: 0}}
+	if res := compare(straightHand, wheel); res != 1 {
 		t.Errorf("Expected value of 1, but was %d instead.", res)
 	}
-	if res := compare(wheel, straight); res != -1 {
+	if res := compare(wheel, straightHand); res != -1 {
 		t.Errorf("Expected value of -1, but was %d instead.", res)
 	}
 }
@@ -249,10 +249,10 @@ func TestBoatVsBoat(t *testing.T) {
 func TestFlushVsFlush(t *testing.T) {
 	flush2 := []Card{{Rank: 11, Suit: 0}, {Rank: 10, Suit: 0}, {Rank: 9, Suit: 0}, {Rank: 8, Suit: 0}, {Rank: 6, Suit: 0}}
 
-	if res := compare(flush, flush2); res != 1 {
+	if res := compare(flushHand, flush2); res != 1 {
 		t.Errorf("Expected value of 1, but was %d instead.", res)
 	}
-	if res := compare(flush2, flush); res != -1 {
+	if res := compare(flush2, flushHand); res != -1 {
 		t.Errorf("Expected value of -1, but was %d instead.", res)
 	}
 	if res := compare(flush2, flush2); res != 0 {
@@ -263,10 +263,10 @@ func TestFlushVsFlush(t *testing.T) {
 func TestStraightVsStraight(t *testing.T) {
 	straight2 := []Card{{Rank: 11, Suit: 1}, {Rank: 10, Suit: 0}, {Rank: 9, Suit: 0}, {Rank: 8, Suit: 0}, {Rank: 7, Suit: 0}}
 
-	if res := compare(straight, straight2); res != 1 {
+	if res := compare(straightHand, straight2); res != 1 {
 		t.Errorf("Expected value of 1, but was %d instead.", res)
 	}
-	if res := compare(straight2, straight); res != -1 {
+	if res := compare(straight2, straightHand); res != -1 {
 		t.Errorf("Expected value of -1, but was %d instead.", res)
 	}
 	if res := compare(straight2, straight2); res != 0 {

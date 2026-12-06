@@ -66,15 +66,15 @@ func TestRemove(t *testing.T) {
 func TestParseStr(t *testing.T) {
 	s := "8h9h2c"
 	cards := []Card{Card{Rank: 6, Suit: 2}, Card{Rank: 7, Suit: 2}, Card{Rank: 0, Suit: 0}}
-	if res := ParseStr(s); !reflect.DeepEqual(res, cards) {
+	if res, err := ParseStr(s); err != nil || !reflect.DeepEqual(res, cards) {
 		t.Errorf("Expected value of %v, but was %v instead.", cards, res)
 	}
 }
 
 func TestCardToStr(t *testing.T) {
 	card := Card{Rank: 0, Suit: 0}
-	if res := card.toStr(); res != "2c" {
-		t.Errorf("Expected value of %v, but was %v instead.", "2s", res)
+	if res := card.ToStr(); res != "2c" {
+		t.Errorf("Expected value of %v, but was %v instead.", "2c", res)
 	}
 }
 
@@ -83,5 +83,45 @@ func TestDeckToStr(t *testing.T) {
 	d := createDeck()
 	if res := d.toStr(); res != deckStr {
 		t.Errorf("Expected value of %v, but was %v instead.", deckStr, res)
+	}
+}
+
+func TestParseStrErrors(t *testing.T) {
+	for _, s := range []string{"A", "AsK", "Xs", "Ax", "1h"} {
+		if _, err := ParseStr(s); err == nil {
+			t.Errorf("ParseStr(%q): expected error", s)
+		}
+	}
+	if cards, err := ParseStr("asTD"); err != nil || len(cards) != 2 {
+		t.Errorf("ParseStr should accept lower-case ranks and upper-case suits, got %v, %v", cards, err)
+	}
+}
+
+func TestValidateDeal(t *testing.T) {
+	parse := func(s string) []Card {
+		c, err := ParseStr(s)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return c
+	}
+	tests := []struct {
+		h1, h2, board string
+		ok            bool
+	}{
+		{"AsKd", "QhQc", "", true},
+		{"AsKd", "QhQc", "AhKsTc", true},
+		{"AsKd", "QhQc", "AhKsTcJs", true},
+		{"AsKd", "QhQc", "AhKsTcJs2c", true},
+		{"AsKd", "QhQc", "AhKs", false},
+		{"As", "QhQc", "", false},
+		{"AsKd", "AsQc", "", false},
+		{"AsKd", "QhQc", "AhKsKd", false},
+	}
+	for _, tc := range tests {
+		err := ValidateDeal(parse(tc.h1), parse(tc.h2), parse(tc.board))
+		if (err == nil) != tc.ok {
+			t.Errorf("ValidateDeal(%s, %s, %s) = %v, want ok=%v", tc.h1, tc.h2, tc.board, err, tc.ok)
+		}
 	}
 }

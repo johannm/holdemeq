@@ -69,6 +69,9 @@ func hand_rank(val uint16) int {
 	return straightFlush // 10 straight-flushes
 }
 
+// CalculateHoldemEquity runs n Monte Carlo deals and returns how often hand1
+// wins, loses and ties against hand2. Callers should check the input with
+// ValidateDeal first.
 func CalculateHoldemEquity(hand1, hand2, board []Card, n int) (int, int, int) {
 	s1 := rand.NewSource(time.Now().UnixNano())
 	r1 := rand.New(s1)
@@ -80,8 +83,10 @@ func CalculateHoldemEquity(hand1, hand2, board []Card, n int) (int, int, int) {
 		d.shuffle(r1)
 
 		// remove hole cards and board from deck
-		for _, c := range append(append(hand1, hand2...), board...) {
-			d.remove(c)
+		for _, group := range [][]Card{hand1, hand2, board} {
+			for _, c := range group {
+				d.remove(c)
+			}
 		}
 
 		// Deal out the rest of the cards
@@ -91,8 +96,8 @@ func CalculateHoldemEquity(hand1, hand2, board []Card, n int) (int, int, int) {
 			dealtBoard = append(dealtBoard, d.dealOne())
 		}
 
-		maxhand1 := findMaxhand(append(hand1, dealtBoard...))
-		maxhand2 := findMaxhand(append(hand2, dealtBoard...))
+		maxhand1 := findMaxhand(append(append([]Card{}, hand1...), dealtBoard...))
+		maxhand2 := findMaxhand(append(append([]Card{}, hand2...), dealtBoard...))
 
 		won := compare(maxhand1, maxhand2)
 		if won > 0 {
