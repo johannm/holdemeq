@@ -1,7 +1,10 @@
 package eval
 
 import (
+	"errors"
+	"fmt"
 	"math/rand"
+	"strings"
 )
 
 const numCards = 52
@@ -11,57 +14,58 @@ type Card struct {
 	Suit int // 0 == club, 1 == diamond, 2 == heart, 3 == spade
 }
 
-func ParseStr(s string) []Card {
-	var b []Card
-	for len(s) > 0 {
-		b = append(b, parseCard(s[0:2]))
-		s = s[2:]
+const (
+	rankChars = "23456789TJQKA"
+	suitChars = "cdhs"
+)
+
+// ParseStr parses a string of concatenated cards such as "AsKd" or "AhKsTc".
+// Ranks are 2-9, T, J, Q, K, A (case-insensitive); suits are c, d, h, s.
+func ParseStr(s string) ([]Card, error) {
+	if len(s)%2 != 0 {
+		return nil, fmt.Errorf("invalid cards %q: expected pairs of rank and suit, e.g. AsKd", s)
 	}
-	return b
+	cards := make([]Card, 0, len(s)/2)
+	for i := 0; i < len(s); i += 2 {
+		c, err := parseCard(s[i : i+2])
+		if err != nil {
+			return nil, err
+		}
+		cards = append(cards, c)
+	}
+	return cards, nil
 }
 
-func parseCard(s string) Card {
-	rank, suit := s[0], s[1]
-	var c Card
-	switch rank {
-	case 'A':
-		c.Rank = 12
-	case 'K':
-		c.Rank = 11
-	case 'Q':
-		c.Rank = 10
-	case 'J':
-		c.Rank = 9
-	case 'T':
-		c.Rank = 8
-	case '9':
-		c.Rank = 7
-	case '8':
-		c.Rank = 6
-	case '7':
-		c.Rank = 5
-	case '6':
-		c.Rank = 4
-	case '5':
-		c.Rank = 3
-	case '4':
-		c.Rank = 2
-	case '3':
-		c.Rank = 1
-	case '2':
-		c.Rank = 0
+func parseCard(s string) (Card, error) {
+	rank := strings.IndexByte(rankChars, strings.ToUpper(s[0:1])[0])
+	suit := strings.IndexByte(suitChars, strings.ToLower(s[1:2])[0])
+	if rank < 0 || suit < 0 {
+		return Card{}, fmt.Errorf("invalid card %q", s)
 	}
-	switch suit {
-	case 's':
-		c.Suit = 3
-	case 'h':
-		c.Suit = 2
-	case 'd':
-		c.Suit = 1
-	case 'c':
-		c.Suit = 0
+	return Card{Rank: rank, Suit: suit}, nil
+}
+
+// ValidateDeal checks that both hands have two cards, the board has 0, 3, 4
+// or 5 cards, and no card appears twice.
+func ValidateDeal(hand1, hand2, board []Card) error {
+	if len(hand1) != 2 || len(hand2) != 2 {
+		return errors.New("each hand must have exactly 2 cards")
 	}
-	return c
+	switch len(board) {
+	case 0, 3, 4, 5:
+	default:
+		return fmt.Errorf("board must have 0, 3, 4 or 5 cards, got %d", len(board))
+	}
+	seen := make(map[Card]bool)
+	for _, group := range [][]Card{hand1, hand2, board} {
+		for _, c := range group {
+			if seen[c] {
+				return fmt.Errorf("card %s appears more than once", c.ToStr())
+			}
+			seen[c] = true
+		}
+	}
+	return nil
 }
 
 func (c *Card) ToStr() string {
@@ -114,7 +118,7 @@ type deck struct {
 func createDeck() deck {
 	var deck deck
 	deck.cards = make([]Card, numCards)
-	for i, _ := range deck.cards {
+	for i := range deck.cards {
 		rank := i % 13
 		suit := i % 4
 		deck.cards[i] = Card{Rank: rank, Suit: suit}
